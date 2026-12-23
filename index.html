@@ -1,0 +1,1844 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>做家務：清潔地板 | Doing Chores: Clean the Floor</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;800;900&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    body {
+      font-family: 'Noto Sans TC', 'Inter', sans-serif;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      background-color: #111827;
+    }
+
+    /* Hide native mouse pointer strictly inside the interactive playfield */
+    .hide-native-cursor,
+    .hide-native-cursor * {
+      cursor: none !important;
+    }
+
+    /* =====================================================================
+       FLOOR THEMES (Realistic Wood, Realistic Light Tile, High-Contrast)
+       ===================================================================== */
+    .floor-wood {
+      background-color: #C89B6E;
+      background-image:
+        repeating-linear-gradient(
+          90deg,
+          rgba(78, 46, 18, 0.24) 0px,
+          rgba(78, 46, 18, 0.24) 3px,
+          transparent 3px,
+          transparent 150px
+        ),
+        repeating-linear-gradient(
+          0deg,
+          rgba(120, 74, 34, 0.08) 0px,
+          rgba(120, 74, 34, 0.08) 2px,
+          transparent 2px,
+          transparent 28px
+        ),
+        radial-gradient(ellipse at 50% 45%, rgba(255, 245, 225, 0.35), rgba(92, 55, 22, 0.22));
+      transition: filter 0.8s ease, background-color 0.8s ease;
+    }
+    .floor-wood.floor-sparkling {
+      background-color: #DFB98E;
+      filter: brightness(1.08) saturate(1.08);
+    }
+
+    .floor-tile {
+      background-color: #E2E8F0;
+      background-image:
+        linear-gradient(rgba(100, 116, 139, 0.22) 2px, transparent 2px),
+        linear-gradient(90deg, rgba(100, 116, 139, 0.22) 2px, transparent 2px),
+        radial-gradient(circle at 50% 40%, rgba(255, 255, 255, 0.7), rgba(203, 213, 225, 0.35));
+      background-size: 110px 110px, 110px 110px, 100% 100%;
+      transition: filter 0.8s ease, background-color 0.8s ease;
+    }
+    .floor-tile.floor-sparkling {
+      background-color: #F8FAFC;
+      filter: brightness(1.06);
+    }
+
+    .floor-hc-black {
+      background-color: #070709;
+      background-image:
+        linear-gradient(rgba(250, 204, 21, 0.08) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(250, 204, 21, 0.08) 1px, transparent 1px);
+      background-size: 120px 120px;
+      transition: background-color 0.8s ease;
+    }
+    .floor-hc-black.floor-sparkling {
+      background-color: #11131A;
+    }
+
+    .floor-hc-blue {
+      background-color: #071A38;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.09) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.09) 1px, transparent 1px);
+      background-size: 120px 120px;
+      transition: background-color 0.8s ease;
+    }
+    .floor-hc-blue.floor-sparkling {
+      background-color: #0B2752;
+    }
+
+    /* =====================================================================
+       ANIMATIONS (Light Flash, 2s Idle Shining Hint, Mop Scrub, Bubbles)
+       ===================================================================== */
+    @keyframes idleShinePulse {
+      0%, 100% {
+        box-shadow: 0 0 24px 10px rgba(253, 224, 71, 0.65), 0 0 55px 22px rgba(255, 255, 255, 0.4);
+        transform: scale(1);
+      }
+      50% {
+        box-shadow: 0 0 42px 20px rgba(254, 240, 138, 0.95), 0 0 90px 38px rgba(255, 255, 255, 0.72);
+        transform: scale(1.06);
+      }
+    }
+    .idle-hint-active {
+      animation: idleShinePulse 1.35s ease-in-out infinite !important;
+      border-color: #FEF08A !important;
+    }
+
+    @keyframes starburstFlash {
+      0%   { transform: translate(-50%, -50%) scale(0.2); opacity: 1; }
+      45%  { transform: translate(-50%, -50%) scale(1.45); opacity: 0.95; }
+      100% { transform: translate(-50%, -50%) scale(2.1); opacity: 0; }
+    }
+    .starburst-flash {
+      animation: starburstFlash 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes gentleShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-14px) rotate(-2deg); }
+      40% { transform: translateX(14px) rotate(2deg); }
+      60% { transform: translateX(-10px) rotate(-1deg); }
+      80% { transform: translateX(10px) rotate(1deg); }
+    }
+    .animate-shake {
+      animation: gentleShake 0.55s ease-in-out;
+    }
+
+    @keyframes mopScrubAnim {
+      0%   { transform: translate(-50%, -50%) translate(-52px, -20px) rotate(-20deg); }
+      25%  { transform: translate(-50%, -50%) translate(52px, 16px) rotate(16deg); }
+      50%  { transform: translate(-50%, -50%) translate(-46px, 22px) rotate(-15deg); }
+      75%  { transform: translate(-50%, -50%) translate(48px, -18px) rotate(18deg); }
+      100% { transform: translate(-50%, -50%) translate(-52px, -20px) rotate(-20deg); }
+    }
+    .animate-scrub {
+      animation: mopScrubAnim 0.62s ease-in-out infinite;
+    }
+
+    @keyframes bubbleRise {
+      0%   { transform: translate(0, 0) scale(0.25); opacity: 0; }
+      20%  { opacity: 0.95; }
+      100% { transform: translate(var(--bx), var(--by)) scale(1.3); opacity: 0; }
+    }
+    .bubble-particle {
+      animation: bubbleRise 1.2s ease-out forwards;
+    }
+
+    @keyframes sparkleTwinkle {
+      0%   { transform: scale(0) rotate(0deg); opacity: 0; }
+      50%  { transform: scale(1.3) rotate(90deg); opacity: 1; }
+      100% { transform: scale(0) rotate(180deg); opacity: 0; }
+    }
+    .sparkle-particle {
+      animation: sparkleTwinkle 1.3s ease-in-out infinite;
+    }
+
+    @keyframes soundWave {
+      0%, 100% { height: 8px; }
+      50% { height: 26px; }
+    }
+    .wave-bar {
+      width: 5px;
+      border-radius: 999px;
+      background-color: #FEF08A;
+      animation: soundWave 0.65s ease-in-out infinite;
+    }
+    .wave-bar:nth-child(2) { animation-delay: 0.14s; }
+    .wave-bar:nth-child(3) { animation-delay: 0.28s; }
+    .wave-bar:nth-child(4) { animation-delay: 0.42s; }
+
+    .dirt-dissolving {
+      transition: transform 1.9s ease-out, opacity 1.9s ease-out, filter 1.9s ease-out;
+      transform: scale(0.25) !important;
+      opacity: 0 !important;
+      filter: blur(10px);
+    }
+
+    /* Custom Range Slider */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 12px;
+      border-radius: 999px;
+      background: #CBD5E1;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: #2563EB;
+      cursor: pointer;
+      border: 3px solid #ffffff;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+    }
+  </style>
+</head>
+<body class="h-screen w-screen flex flex-col overflow-hidden text-slate-900">
+
+  <!-- ======================================================================= -->
+  <!-- 1. PERSISTENT TOP STEP-NAVIGATION BAR (Accessible, Normal Cursor)       -->
+  <!-- ======================================================================= -->
+  <header id="top-nav" class="z-50 w-full bg-slate-950 text-white border-b-4 border-amber-400 px-3 py-2 flex flex-wrap items-center justify-between gap-2 shadow-xl">
+    <!-- 4 Direct Step Navigation Buttons -->
+    <nav class="flex flex-wrap items-center gap-1.5 sm:gap-2" aria-label="Game Steps">
+      <button type="button" data-jump-step="1" class="step-nav-btn px-3 py-2 rounded-xl font-extrabold text-sm sm:text-base md:text-lg border-2 transition flex items-center gap-1.5">
+        <span>1.</span><span class="step-label-1">尋找污漬</span>
+      </button>
+      <button type="button" data-jump-step="2" class="step-nav-btn px-3 py-2 rounded-xl font-extrabold text-sm sm:text-base md:text-lg border-2 transition flex items-center gap-1.5">
+        <span>2.</span><span class="step-label-2">選擇工具</span>
+      </button>
+      <button type="button" data-jump-step="3" class="step-nav-btn px-3 py-2 rounded-xl font-extrabold text-sm sm:text-base md:text-lg border-2 transition flex items-center gap-1.5">
+        <span>3.</span><span class="step-label-3">清潔地板</span>
+      </button>
+      <button type="button" data-jump-step="4" class="step-nav-btn px-3 py-2 rounded-xl font-extrabold text-sm sm:text-base md:text-lg border-2 transition flex items-center gap-1.5">
+        <span>4.</span><span class="step-label-4">清潔完成</span>
+      </button>
+    </nav>
+
+    <!-- Quick Utility Controls -->
+    <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+      <button id="btn-cycle-display-lang" type="button" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border-2 border-slate-500 text-white font-extrabold text-sm sm:text-base transition">
+        🌐 中英雙語
+      </button>
+      <button id="btn-replay-voice" type="button" title="Replay Voice (R)" class="px-3 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 border-2 border-sky-300 text-white font-extrabold text-sm sm:text-base transition flex items-center gap-1.5">
+        <span>🔊</span><span id="txt-replay">重播 (R)</span>
+      </button>
+      <button id="btn-skip-voice" type="button" title="Skip Voice (Space / S / Esc)" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 border-2 border-rose-300 text-white font-extrabold text-sm sm:text-base transition flex items-center gap-1.5">
+        <span>⏭</span><span id="txt-skip">跳過語音 (Space)</span>
+      </button>
+      <button id="btn-open-settings" type="button" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 border-2 border-amber-200 text-slate-950 font-black text-sm sm:text-base transition flex items-center gap-1.5">
+        <span>⚙️</span><span id="txt-settings">設定</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ======================================================================= -->
+  <!-- 2. MAIN INTERACTIVE PLAYFIELD (Custom Eye / Mop Cursor)                 -->
+  <!-- ======================================================================= -->
+  <main id="playfield" class="relative flex-1 w-full floor-wood hide-native-cursor overflow-hidden">
+
+    <!-- Audio-First Speaking Banner (Locks interaction while speaking) -->
+    <div id="speaking-banner" class="hidden absolute top-5 left-1/2 -translate-x-1/2 z-40 px-7 py-4 rounded-full bg-indigo-950/95 text-white shadow-2xl border-4 border-amber-300 flex items-center gap-5 pointer-events-none">
+      <div class="flex items-center gap-1.5 h-7">
+        <div class="wave-bar"></div>
+        <div class="wave-bar"></div>
+        <div class="wave-bar"></div>
+        <div class="wave-bar"></div>
+      </div>
+      <div class="text-center">
+        <div id="speaking-banner-zh" class="font-black text-xl sm:text-2xl text-amber-300 leading-tight">正在播放語音，請留心聽...</div>
+        <div id="speaking-banner-en" class="text-sm sm:text-base text-indigo-100 font-bold">Listening... (Press Space to skip)</div>
+      </div>
+    </div>
+
+    <!-- Active Instruction Subtitle Pill -->
+    <div id="instruction-pill" class="hidden absolute top-4 left-1/2 -translate-x-1/2 z-20 px-6 py-3 rounded-2xl bg-slate-950/90 text-white shadow-2xl border-2 border-amber-400 text-center max-w-[92%] pointer-events-none">
+      <div id="instruction-zh" class="font-black text-lg sm:text-2xl text-amber-300 leading-snug"></div>
+      <div id="instruction-en" class="text-sm sm:text-lg font-bold text-slate-100 mt-0.5"></div>
+    </div>
+
+    <!-- Layer 1: Dirt Patches (Steps 1 & 3) -->
+    <div id="dirt-layer" class="absolute inset-0 z-10"></div>
+
+    <!-- Layer 2: Tool Choice Cards (Step 2: Mop vs Food) -->
+    <div id="tool-choice-layer" class="hidden absolute inset-0 z-20 bg-slate-950/35 backdrop-blur-[2px] flex items-center justify-center p-4 sm:p-8 pt-24">
+      <div id="tool-cards-grid" class="w-full max-w-5xl grid grid-cols-1 sm:grid-cols-2 gap-8 sm:gap-12">
+        <!-- Cards injected dynamically -->
+      </div>
+    </div>
+
+    <!-- Layer 3: Luminous Light Progress Overlay (Spotlight + Comet Ring + Timer Badge) -->
+    <div id="light-progress-layer" class="absolute inset-0 z-30 pointer-events-none overflow-hidden">
+      <!-- Dynamic radiant spotlight behind/over intersected target -->
+      <div id="target-spotlight" class="hidden absolute -translate-x-1/2 -translate-y-1/2 rounded-full pointer-events-none transition-opacity duration-150"></div>
+      <!-- Glowing SVG Comet Ring tracing clockwise around target -->
+      <svg id="target-light-ring-svg" class="hidden absolute -translate-x-1/2 -translate-y-1/2 overflow-visible pointer-events-none" width="240" height="240" viewBox="0 0 240 240">
+        <defs>
+          <filter id="glow-strong" x="-50%" y="-50%" width="200%" height="200%">
+            <feGaussianBlur stdDeviation="6" result="blur1" />
+            <feGaussianBlur stdDeviation="12" result="blur2" />
+            <feMerge>
+              <feMergeNode in="blur2" />
+              <feMergeNode in="blur1" />
+              <feMergeNode in="SourceGraphic" />
+            </feMerge>
+          </filter>
+        </defs>
+        <!-- Soft base track -->
+        <circle id="ring-track" cx="120" cy="120" r="102" fill="none" stroke="rgba(255,255,255,0.28)" stroke-width="10" />
+        <!-- Outer golden bloom arc -->
+        <circle id="ring-bloom" cx="120" cy="120" r="102" fill="none" stroke="#FDE047" stroke-width="18" stroke-linecap="round"
+                transform="rotate(-90 120 120)" filter="url(#glow-strong)" opacity="0.85" />
+        <!-- Bright white-gold core arc -->
+        <circle id="ring-core" cx="120" cy="120" r="102" fill="none" stroke="#FFFFFF" stroke-width="8" stroke-linecap="round"
+                transform="rotate(-90 120 120)" />
+        <!-- Bright comet-like light orb at the leading edge -->
+        <g id="comet-orb" filter="url(#glow-strong)">
+          <circle cx="120" cy="18" r="14" fill="#FEF08A" opacity="0.95" />
+          <circle cx="120" cy="18" r="7" fill="#FFFFFF" />
+        </g>
+      </svg>
+      <!-- Educator Dwell Seconds Badge -->
+      <div id="dwell-timer-badge" class="hidden absolute -translate-x-1/2 px-3.5 py-1 rounded-full bg-slate-950/90 text-amber-300 border-2 border-amber-300 font-mono font-black text-base sm:text-lg shadow-xl">
+        0.0s / 2.0s
+      </div>
+    </div>
+
+    <!-- Layer 4: Cleaning Simulation & Starburst Effects -->
+    <div id="effects-layer" class="absolute inset-0 z-35 pointer-events-none overflow-hidden"></div>
+
+    <!-- Layer 5: Celebration Overlay (Step 4) -->
+    <div id="celebration-layer" class="hidden absolute inset-0 z-25 bg-emerald-950/35 backdrop-blur-[2px] flex flex-col items-center justify-center p-6 text-center">
+      <div class="bg-slate-950/95 text-white rounded-3xl p-8 sm:p-10 max-w-2xl w-full shadow-2xl border-4 border-emerald-400 flex flex-col items-center gap-6">
+        <div class="text-6xl sm:text-7xl animate-bounce">✨🌟🧹✨</div>
+        <div>
+          <h2 id="celeb-zh" class="text-3xl sm:text-5xl font-black text-amber-300 mb-2">做得好！地板好乾淨呀！</h2>
+          <p id="celeb-en" class="text-xl sm:text-2xl font-bold text-emerald-200">Great job! The floor is sparkling clean!</p>
+        </div>
+        <div class="w-full pt-2 flex justify-center">
+          <button id="btn-play-again" data-dwell-id="play-again" type="button"
+                  class="relative w-full max-w-md py-5 px-8 rounded-3xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-black text-2xl sm:text-3xl shadow-2xl border-4 border-white transition">
+            🔄 再玩一次 / Play Again
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Custom Cursor (Eye Graphic in Steps 1, 2, 4; Mop Graphic in Step 3) -->
+    <div id="custom-cursor" class="fixed top-0 left-0 z-50 pointer-events-none hidden" style="transform: translate(-50%, -50%);"></div>
+  </main>
+
+  <!-- ======================================================================= -->
+  <!-- 3. WELCOME / START OVERLAY (Unlocks Web Audio & SpeechSynthesis)        -->
+  <!-- ======================================================================= -->
+  <div id="welcome-overlay" class="fixed inset-0 z-[60] bg-slate-950/88 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="bg-slate-900 text-white rounded-3xl max-w-2xl w-full p-8 sm:p-10 border-4 border-amber-400 shadow-2xl text-center flex flex-col items-center gap-6">
+      <div id="welcome-eye-preview" class="flex items-center justify-center"></div>
+      <div>
+        <h1 class="text-3xl sm:text-5xl font-black text-amber-300 tracking-tight mb-2">做家務：清潔地板</h1>
+        <p class="text-lg sm:text-2xl font-bold text-slate-200">Doing Chores: Clean the Floor</p>
+        <p class="text-sm sm:text-base text-slate-400 mt-3 max-w-lg mx-auto">
+          專為視障及眼動凝視學習設計：以發光進度顯示凝視選擇，並配合語音提示。<br>
+          Accessible eye-gaze &amp; dwell learning game with luminous light feedback.
+        </p>
+      </div>
+      <div class="w-full grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+        <button id="btn-welcome-start" type="button" class="py-5 px-6 rounded-2xl bg-emerald-500 hover:bg-emerald-400 active:scale-95 text-slate-950 font-black text-2xl shadow-xl border-4 border-emerald-200 transition">
+          ▶ 開始遊戲<br><span class="text-base font-extrabold">Start Game</span>
+        </button>
+        <button id="btn-welcome-settings" type="button" class="py-5 px-6 rounded-2xl bg-amber-400 hover:bg-amber-300 active:scale-95 text-slate-950 font-black text-2xl shadow-xl border-4 border-amber-100 transition">
+          ⚙️ 遊戲設定<br><span class="text-base font-extrabold">Settings</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- 4. PERSISTENT SETTINGS MODAL (Toggleable Anytime, Real-Time Updates)    -->
+  <!-- ======================================================================= -->
+  <div id="settings-modal" class="hidden fixed inset-0 z-[70] bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6">
+    <div class="bg-white text-slate-900 rounded-3xl w-full max-w-5xl max-h-[92vh] flex flex-col overflow-hidden shadow-2xl border-4 border-amber-400">
+      <!-- Modal Header -->
+      <div class="bg-slate-900 text-white px-6 py-4 flex items-center justify-between border-b-4 border-amber-400">
+        <div>
+          <h2 class="text-xl sm:text-2xl font-black text-amber-300">⚙️ 遊戲設定 / Settings</h2>
+          <p class="text-xs sm:text-sm text-slate-300">所有更改會即時生效並自動儲存 / Changes apply live &amp; save automatically</p>
+        </div>
+        <button id="btn-close-settings" type="button" class="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-lg border-2 border-white transition">
+          ✓ 完成 / Done
+        </button>
+      </div>
+
+      <!-- Modal Scrollable Body -->
+      <div class="p-5 sm:p-6 overflow-y-auto grid grid-cols-1 lg:grid-cols-2 gap-5">
+
+        <!-- CARD 1: Intersection / Dwell Time -->
+        <div class="bg-emerald-50 rounded-2xl p-5 border-2 border-emerald-300 flex flex-col gap-3">
+          <h3 class="text-lg font-black text-emerald-950">⏱️ 凝視感應秒數 / Intersection (Dwell) Time</h3>
+          <div class="flex items-center justify-between gap-3 bg-white p-3 rounded-2xl border-2 border-emerald-200">
+            <button id="btn-dwell-minus" type="button" class="w-14 h-14 rounded-xl bg-emerald-200 hover:bg-emerald-300 text-emerald-950 font-black text-3xl flex items-center justify-center">−</button>
+            <div class="text-center">
+              <div id="label-dwell-time" class="text-3xl font-black text-emerald-700">2.0s</div>
+              <div class="text-xs font-bold text-slate-500">0.5s – 10.0s</div>
+            </div>
+            <button id="btn-dwell-plus" type="button" class="w-14 h-14 rounded-xl bg-emerald-200 hover:bg-emerald-300 text-emerald-950 font-black text-3xl flex items-center justify-center">+</button>
+          </div>
+          <input id="slider-dwell-time" type="range" min="0.5" max="10.0" step="0.5" value="2.0" class="w-full" />
+          <div class="grid grid-cols-5 gap-1.5">
+            <button type="button" data-dwell="1.0" class="dwell-preset-btn py-2 rounded-xl text-sm font-black border-2 border-emerald-300 bg-white">1.0s</button>
+            <button type="button" data-dwell="1.5" class="dwell-preset-btn py-2 rounded-xl text-sm font-black border-2 border-emerald-300 bg-white">1.5s</button>
+            <button type="button" data-dwell="2.0" class="dwell-preset-btn py-2 rounded-xl text-sm font-black border-2 border-emerald-300 bg-white">2.0s</button>
+            <button type="button" data-dwell="3.0" class="dwell-preset-btn py-2 rounded-xl text-sm font-black border-2 border-emerald-300 bg-white">3.0s</button>
+            <button type="button" data-dwell="5.0" class="dwell-preset-btn py-2 rounded-xl text-sm font-black border-2 border-emerald-300 bg-white">5.0s</button>
+          </div>
+        </div>
+
+        <!-- CARD 2: Eye & Mop Cursor Settings -->
+        <div class="bg-sky-50 rounded-2xl p-5 border-2 border-sky-300 flex flex-col gap-3">
+          <h3 class="text-lg font-black text-sky-950">👁️ 眼睛游標與地拖預覽 / Eye &amp; Mop Cursor</h3>
+          <div class="w-full h-28 rounded-2xl bg-slate-900 border-2 border-sky-400 flex items-center justify-around px-4">
+            <div class="flex flex-col items-center">
+              <div id="preview-eye-box" class="h-20 flex items-center justify-center"></div>
+              <span class="text-[11px] font-bold text-sky-200">步驟 1, 2, 4 (Eye)</span>
+            </div>
+            <div class="h-16 w-0.5 bg-slate-700"></div>
+            <div class="flex flex-col items-center">
+              <div id="preview-mop-box" class="h-20 flex items-center justify-center"></div>
+              <span class="text-[11px] font-bold text-amber-200">步驟 3 (Mop 地拖)</span>
+            </div>
+          </div>
+          <div>
+            <div class="flex justify-between text-sm font-bold text-slate-700 mb-1">
+              <span>游標大小 / Cursor Size</span>
+              <span id="label-cursor-size" class="text-sky-700 font-black">100 px</span>
+            </div>
+            <input id="slider-cursor-size" type="range" min="64" max="156" step="4" value="100" class="w-full" />
+          </div>
+          <div>
+            <div class="text-sm font-bold text-slate-700 mb-1.5">眼睛虹膜及光暈顏色 / Eye Iris &amp; Glow Color</div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" data-eye-color="#0EA5E9" class="eye-color-btn w-9 h-9 rounded-full border-2 border-white shadow ring-2 ring-transparent" style="background:#0EA5E9" title="Sky Blue"></button>
+              <button type="button" data-eye-color="#10B981" class="eye-color-btn w-9 h-9 rounded-full border-2 border-white shadow ring-2 ring-transparent" style="background:#10B981" title="Emerald"></button>
+              <button type="button" data-eye-color="#F59E0B" class="eye-color-btn w-9 h-9 rounded-full border-2 border-white shadow ring-2 ring-transparent" style="background:#F59E0B" title="Golden Amber"></button>
+              <button type="button" data-eye-color="#8B5CF6" class="eye-color-btn w-9 h-9 rounded-full border-2 border-white shadow ring-2 ring-transparent" style="background:#8B5CF6" title="Violet"></button>
+              <button type="button" data-eye-color="#EC4899" class="eye-color-btn w-9 h-9 rounded-full border-2 border-white shadow ring-2 ring-transparent" style="background:#EC4899" title="Pink"></button>
+              <button type="button" data-eye-color="#92400E" class="eye-color-btn w-9 h-9 rounded-full border-2 border-white shadow ring-2 ring-transparent" style="background:#92400E" title="Warm Brown"></button>
+            </div>
+          </div>
+        </div>
+
+        <!-- CARD 3: Dirt Size, Count, Color & Floor Contrast -->
+        <div class="bg-amber-50 rounded-2xl p-5 border-2 border-amber-300 flex flex-col gap-3">
+          <h3 class="text-lg font-black text-amber-950">💧 污漬與地板對比度 / Dirt &amp; Floor Contrast</h3>
+          <div>
+            <div class="flex justify-between text-sm font-bold text-slate-700 mb-1">
+              <span>污漬及物件大小 / Object Scale</span>
+              <span id="label-object-scale" class="text-amber-800 font-black">135%</span>
+            </div>
+            <input id="slider-object-scale" type="range" min="100" max="220" step="5" value="135" class="w-full mb-2" />
+            <div class="grid grid-cols-4 gap-1.5">
+              <button type="button" data-scale="100" class="scale-preset-btn py-1.5 rounded-xl text-xs font-black border-2 border-amber-300 bg-white">小 100%</button>
+              <button type="button" data-scale="135" class="scale-preset-btn py-1.5 rounded-xl text-xs font-black border-2 border-amber-300 bg-white">中 135%</button>
+              <button type="button" data-scale="175" class="scale-preset-btn py-1.5 rounded-xl text-xs font-black border-2 border-amber-300 bg-white">大 175%</button>
+              <button type="button" data-scale="220" class="scale-preset-btn py-1.5 rounded-xl text-xs font-black border-2 border-amber-300 bg-white">特大 220%</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <div class="text-sm font-bold text-slate-700 mb-1.5">污漬數量 / Dirt Count</div>
+              <div class="grid grid-cols-3 gap-1.5">
+                <button type="button" data-dirt-count="1" class="dirt-count-btn py-2 rounded-xl text-sm font-black border-2 border-amber-300 bg-white">1</button>
+                <button type="button" data-dirt-count="2" class="dirt-count-btn py-2 rounded-xl text-sm font-black border-2 border-amber-300 bg-white">2</button>
+                <button type="button" data-dirt-count="3" class="dirt-count-btn py-2 rounded-xl text-sm font-black border-2 border-amber-300 bg-white">3</button>
+              </div>
+            </div>
+            <div>
+              <div class="text-sm font-bold text-slate-700 mb-1.5">污漬顏色 / Dirt Color</div>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <button type="button" data-dirt-color="#5C3A21" class="dirt-color-btn w-8 h-8 rounded-full border-2 border-white shadow" style="background:#5C3A21" title="Mud Brown"></button>
+                <button type="button" data-dirt-color="#1F2937" class="dirt-color-btn w-8 h-8 rounded-full border-2 border-white shadow" style="background:#1F2937" title="Dark Oil Charcoal"></button>
+                <button type="button" data-dirt-color="#FACC15" class="dirt-color-btn w-8 h-8 rounded-full border-2 border-slate-400 shadow" style="background:#FACC15" title="High-Contrast Yellow"></button>
+                <button type="button" data-dirt-color="#06B6D4" class="dirt-color-btn w-8 h-8 rounded-full border-2 border-white shadow" style="background:#06B6D4" title="Neon Cyan"></button>
+                <button type="button" data-dirt-color="#E11D48" class="dirt-color-btn w-8 h-8 rounded-full border-2 border-white shadow" style="background:#E11D48" title="Magenta"></button>
+                <input id="picker-dirt-color" type="color" value="#5C3A21" class="w-8 h-8 rounded-lg cursor-pointer border border-amber-400" title="Custom Color" />
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <div class="text-sm font-bold text-slate-700 mb-1.5">背景及高對比模式 / Background &amp; Contrast</div>
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" data-floor="wood" class="floor-theme-btn p-2.5 rounded-xl text-xs sm:text-sm font-black border-2 border-amber-300 bg-white text-left">🪵 實木地板 Wood</button>
+              <button type="button" data-floor="tile" class="floor-theme-btn p-2.5 rounded-xl text-xs sm:text-sm font-black border-2 border-amber-300 bg-white text-left">⬜ 淺色瓷磚 Light Tile</button>
+              <button type="button" data-floor="hc-black" class="floor-theme-btn p-2.5 rounded-xl text-xs sm:text-sm font-black border-2 border-amber-300 bg-slate-950 text-yellow-300 text-left">⬛ 黑底黃字 High-Contrast</button>
+              <button type="button" data-floor="hc-blue" class="floor-theme-btn p-2.5 rounded-xl text-xs sm:text-sm font-black border-2 border-amber-300 bg-blue-950 text-white text-left">🟦 深藍白字 High-Contrast</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- CARD 4: Pronunciation & Display Language -->
+        <div class="bg-purple-50 rounded-2xl p-5 border-2 border-purple-300 flex flex-col gap-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-lg font-black text-purple-950">🔊 語音與語言 / Voice &amp; Language</h3>
+            <button id="btn-test-voice" type="button" class="px-3.5 py-1.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-sm font-black shadow">
+              ▶ 測試語音 Test
+            </button>
+          </div>
+          <div>
+            <div class="text-sm font-bold text-slate-700 mb-1.5">語音發音 / Pronunciation</div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+              <button type="button" data-speech-lang="zh-HK" class="speech-lang-btn p-2 rounded-xl text-xs sm:text-sm font-bold border-2 border-purple-200 bg-white text-left">廣東話 Cantonese (zh-HK)</button>
+              <button type="button" data-speech-lang="zh-CN" class="speech-lang-btn p-2 rounded-xl text-xs sm:text-sm font-bold border-2 border-purple-200 bg-white text-left">普通話 Mandarin (zh-CN)</button>
+              <button type="button" data-speech-lang="en-US" class="speech-lang-btn p-2 rounded-xl text-xs sm:text-sm font-bold border-2 border-purple-200 bg-white text-left">English (en-US)</button>
+              <button type="button" data-speech-lang="both-HK" class="speech-lang-btn p-2 rounded-xl text-xs sm:text-sm font-bold border-2 border-purple-200 bg-white text-left">中英雙語 (廣東話 + EN)</button>
+              <button type="button" data-speech-lang="both-CN" class="speech-lang-btn p-2 rounded-xl text-xs sm:text-sm font-bold border-2 border-purple-200 bg-white text-left sm:col-span-2">中英雙語 (普通話 + English)</button>
+            </div>
+          </div>
+          <div>
+            <div class="text-sm font-bold text-slate-700 mb-1.5">畫面文字語言 / Display Language</div>
+            <div class="grid grid-cols-3 gap-2">
+              <button type="button" data-display-lang="zh" class="display-lang-btn py-2 rounded-xl text-sm font-black border-2 border-purple-200 bg-white">繁體中文</button>
+              <button type="button" data-display-lang="en" class="display-lang-btn py-2 rounded-xl text-sm font-black border-2 border-purple-200 bg-white">English</button>
+              <button type="button" data-display-lang="both" class="display-lang-btn py-2 rounded-xl text-sm font-black border-2 border-purple-200 bg-white">中英雙語</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. PERSISTENT SETTINGS (localStorage) & GAME STATE
+    // =========================================================================
+    const STORAGE_KEY = 'chores_clean_floor_accessible_v2';
+
+    const defaultSettings = {
+      dwellTime: 2.0,          // 0.5 to 10.0 seconds
+      objectScale: 135,        // 100% to 220%
+      dirtCount: 2,            // 1, 2, or 3
+      dirtColor: '#5C3A21',
+      floorTheme: 'wood',      // 'wood' | 'tile' | 'hc-black' | 'hc-blue'
+      cursorSize: 100,         // 64 to 156 px
+      eyeColor: '#0EA5E9',
+      speechLang: 'both-HK',   // 'zh-HK' | 'zh-CN' | 'en-US' | 'both-HK' | 'both-CN'
+      displayLang: 'both'      // 'zh' | 'en' | 'both'
+    };
+
+    const settings = loadSettings();
+
+    function loadSettings() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return { ...defaultSettings, ...JSON.parse(raw) };
+      } catch (e) {}
+      return { ...defaultSettings };
+    }
+
+    function saveSettings() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(settings));
+      } catch (e) {}
+    }
+
+    const game = {
+      started: false,
+      settingsOpen: false,
+      stage: 1,                  // 1: Find Dirt, 2: Choose Tool, 3: Clean Dirt, 4: Celebration
+      isSpeaking: false,
+      isAnimatingClean: false,
+      dirts: [],
+      currentFood: null,
+      choiceOrder: ['mop', 'food'],
+      pointer: { x: window.innerWidth / 2, y: window.innerHeight / 2, visible: false },
+      dwell: { targetId: null, startTime: 0, progress: 0, isIntersecting: false },
+      idle: { ms: 0, hintActive: false, lastAudioTime: 0 },
+      lastPrompt: { zh: '', en: '' },
+      speechSafetyTimer: null,
+      speechCallback: null,
+      lastFrameTime: performance.now(),
+      rafId: null
+    };
+
+    const FOOD_ITEMS = [
+      { id: 'apple',  zh: '蘋果',   en: 'Apple'  },
+      { id: 'banana', zh: '香蕉',   en: 'Banana' },
+      { id: 'burger', zh: '漢堡包', en: 'Burger' },
+      { id: 'bread',  zh: '麵包',   en: 'Bread'  }
+    ];
+
+    // =========================================================================
+    // 2. WEB AUDIO API (CHIMES, RISING LIGHT TONES, SCRUBBING SWOOSH)
+    // =========================================================================
+    let audioCtx = null;
+    let lastDwellToneStep = -1;
+
+    function initAudio() {
+      try {
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          audioCtx = new AC();
+        }
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+      } catch (e) {}
+    }
+
+    function playTone(freq, duration = 0.16, type = 'sine', vol = 0.2, delay = 0) {
+      if (!audioCtx) return;
+      try {
+        const now = audioCtx.currentTime + delay;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.exponentialRampToValueAtTime(vol, now + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + duration + 0.02);
+      } catch (e) {}
+    }
+
+    function playReadyChime() {
+      playTone(587.33, 0.14, 'sine', 0.14, 0);
+      playTone(880.00, 0.22, 'sine', 0.16, 0.09);
+    }
+
+    function playDwellLightTick(progress) {
+      const step = Math.floor(progress * 6);
+      if (step !== lastDwellToneStep && step > 0 && step < 6) {
+        lastDwellToneStep = step;
+        playTone(380 + step * 85, 0.11, 'sine', 0.11);
+      }
+    }
+
+    function playConfirmChime() {
+      playTone(523.25, 0.14, 'triangle', 0.2, 0);
+      playTone(659.25, 0.14, 'triangle', 0.2, 0.09);
+      playTone(783.99, 0.18, 'triangle', 0.22, 0.18);
+      playTone(1046.5, 0.35, 'sine', 0.25, 0.28);
+    }
+
+    function playWrongSound() {
+      playTone(270, 0.18, 'sawtooth', 0.11, 0);
+      playTone(205, 0.28, 'sawtooth', 0.11, 0.16);
+    }
+
+    function playScrubSwoosh() {
+      if (!audioCtx) return;
+      try {
+        for (let i = 0; i < 5; i++) {
+          const start = audioCtx.currentTime + i * 0.4;
+          const bufferSize = Math.floor(audioCtx.sampleRate * 0.3);
+          const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+          const data = buffer.getChannelData(0);
+          for (let j = 0; j < bufferSize; j++) {
+            data[j] = (Math.random() * 2 - 1) * Math.sin((j / bufferSize) * Math.PI);
+          }
+          const src = audioCtx.createBufferSource();
+          src.buffer = buffer;
+          const filter = audioCtx.createBiquadFilter();
+          filter.type = 'bandpass';
+          filter.frequency.setValueAtTime(850 + (i % 2) * 420, start);
+          filter.Q.value = 1.6;
+          const gain = audioCtx.createGain();
+          gain.gain.setValueAtTime(0.2, start);
+          gain.gain.exponentialRampToValueAtTime(0.01, start + 0.28);
+          src.connect(filter);
+          filter.connect(gain);
+          gain.connect(audioCtx.destination);
+          src.start(start);
+        }
+      } catch (e) {}
+    }
+
+    function playCelebrationFanfare() {
+      const notes = [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5];
+      const times = [0, 0.12, 0.24, 0.36, 0.52, 0.66];
+      notes.forEach((n, i) => playTone(n, i === notes.length - 1 ? 0.55 : 0.18, 'triangle', 0.24, times[i]));
+    }
+
+    // =========================================================================
+    // 3. WEB SPEECH API (AUDIO-FIRST, CANCEL-SAFE, SKIP VOICE)
+    // =========================================================================
+    function getBestVoice(langCode) {
+      const voices = window.speechSynthesis ? window.speechSynthesis.getVoices() : [];
+      if (!voices.length) return null;
+      const lower = langCode.toLowerCase();
+      let match = voices.find(v => v.lang.toLowerCase() === lower);
+      if (match) return match;
+      if (lower === 'zh-hk') {
+        match = voices.find(v => v.lang.toLowerCase().includes('hk') || v.name.toLowerCase().includes('cantonese'));
+      } else if (lower === 'zh-cn') {
+        match = voices.find(v => v.lang.toLowerCase().includes('cn') || v.lang.toLowerCase().includes('tw'));
+      } else if (lower.startsWith('en')) {
+        match = voices.find(v => v.lang.toLowerCase().startsWith('en'));
+      }
+      return match || null;
+    }
+
+    function stopSpeechInternal() {
+      clearTimeout(game.speechSafetyTimer);
+      game.speechSafetyTimer = null;
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+    }
+
+    function speakPrompt(zhText, enText, { onComplete = null, lockInteraction = true, isHint = false } = {}) {
+      if (!isHint) game.lastPrompt = { zh: zhText, en: enText };
+      stopSpeechInternal();
+
+      if (!('speechSynthesis' in window)) {
+        if (onComplete) onComplete();
+        return;
+      }
+
+      if (lockInteraction) {
+        game.isSpeaking = true;
+        resetDwell();
+        resetIdleHint();
+        updateSpeakingUI();
+      }
+      game.speechCallback = onComplete;
+
+      const queue = [];
+      if (settings.speechLang === 'zh-HK') {
+        queue.push({ text: zhText, lang: 'zh-HK' });
+      } else if (settings.speechLang === 'zh-CN') {
+        queue.push({ text: zhText, lang: 'zh-CN' });
+      } else if (settings.speechLang === 'en-US') {
+        queue.push({ text: enText, lang: 'en-US' });
+      } else if (settings.speechLang === 'both-CN') {
+        queue.push({ text: zhText, lang: 'zh-CN' });
+        queue.push({ text: enText, lang: 'en-US' });
+      } else {
+        queue.push({ text: zhText, lang: 'zh-HK' });
+        queue.push({ text: enText, lang: 'en-US' });
+      }
+
+      let idx = 0;
+
+      function finishAll() {
+        clearTimeout(game.speechSafetyTimer);
+        game.speechSafetyTimer = null;
+        const wasLocked = game.isSpeaking;
+        game.isSpeaking = false;
+        updateSpeakingUI();
+        if (wasLocked && game.started && !game.settingsOpen) {
+          playReadyChime();
+        }
+        const cb = game.speechCallback;
+        game.speechCallback = null;
+        if (cb) cb();
+      }
+
+      function nextUtterance() {
+        if (idx >= queue.length) {
+          finishAll();
+          return;
+        }
+        const item = queue[idx++];
+        const u = new SpeechSynthesisUtterance(item.text);
+        u.lang = item.lang;
+        u.rate = 0.92;
+        u.volume = 1.0;
+        const v = getBestVoice(item.lang);
+        if (v) u.voice = v;
+
+        u.onend = () => {
+          clearTimeout(game.speechSafetyTimer);
+          nextUtterance();
+        };
+        u.onerror = () => {
+          clearTimeout(game.speechSafetyTimer);
+          nextUtterance();
+        };
+
+        clearTimeout(game.speechSafetyTimer);
+        game.speechSafetyTimer = setTimeout(() => nextUtterance(), Math.max(4500, item.text.length * 420));
+        window.speechSynthesis.speak(u);
+      }
+
+      nextUtterance();
+    }
+
+    function skipVoice() {
+      if (!game.isSpeaking) {
+        stopSpeechInternal();
+        return;
+      }
+      stopSpeechInternal();
+      game.isSpeaking = false;
+      updateSpeakingUI();
+      if (game.started && !game.settingsOpen) playReadyChime();
+      const cb = game.speechCallback;
+      game.speechCallback = null;
+      if (cb) cb();
+    }
+
+    function updateSpeakingUI() {
+      const banner = document.getElementById('speaking-banner');
+      const pill = document.getElementById('instruction-pill');
+      const skipBtn = document.getElementById('btn-skip-voice');
+
+      if (game.isSpeaking) {
+        banner.classList.remove('hidden');
+        pill.classList.add('hidden');
+        skipBtn.classList.add('ring-4', 'ring-amber-300', 'animate-pulse');
+      } else {
+        banner.classList.add('hidden');
+        if (game.started && game.stage !== 4) {
+          pill.classList.remove('hidden');
+        }
+        skipBtn.classList.remove('ring-4', 'ring-amber-300', 'animate-pulse');
+      }
+    }
+
+    // =========================================================================
+    // 4. REALISTIC LAYERED SVG ARTWORK (EYE, MOP, DIRT, FOODS)
+    // =========================================================================
+    function getRealisticEyeSVG(size, irisColor, activeGlow = 0) {
+      const uid = 'eye' + Math.floor(Math.random() * 100000);
+      const scaleY = 1 + activeGlow * 0.08;
+      const auraOpacity = 0.25 + activeGlow * 0.7;
+      const auraBlur = 8 + activeGlow * 14;
+      return `
+        <svg width="${size}" height="${size}" viewBox="0 0 140 140" class="overflow-visible">
+          <defs>
+            <radialGradient id="${uid}-sclera" cx="50%" cy="45%" r="55%">
+              <stop offset="0%" stop-color="#FFFFFF"/>
+              <stop offset="72%" stop-color="#F1F5F9"/>
+              <stop offset="100%" stop-color="#CBD5E1"/>
+            </radialGradient>
+            <radialGradient id="${uid}-iris" cx="46%" cy="42%" r="54%">
+              <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.45"/>
+              <stop offset="30%" stop-color="${irisColor}"/>
+              <stop offset="85%" stop-color="${irisColor}" stop-opacity="0.92"/>
+              <stop offset="100%" stop-color="#0F172A"/>
+            </radialGradient>
+            <filter id="${uid}-aura" x="-60%" y="-60%" width="220%" height="220%">
+              <feGaussianBlur stdDeviation="${auraBlur}" result="blur"/>
+              <feMerge>
+                <feMergeNode in="blur"/>
+                <feMergeNode in="SourceGraphic"/>
+              </feMerge>
+            </filter>
+          </defs>
+          <!-- Luminous Aura behind Eye -->
+          <ellipse cx="70" cy="70" rx="58" ry="42" fill="${activeGlow > 0.05 ? '#FEF08A' : irisColor}" opacity="${auraOpacity}" filter="url(#${uid}-aura)" />
+          <g transform="translate(70,70) scale(1, ${scaleY}) translate(-70,-70)">
+            <!-- High-contrast dark outer outline -->
+            <path d="M10,70 Q70,12 130,70 Q70,128 10,70 Z" fill="#0F172A" stroke="#FFFFFF" stroke-width="5" />
+            <!-- Sclera -->
+            <path d="M16,70 Q70,20 124,70 Q70,120 16,70 Z" fill="url(#${uid}-sclera)" />
+            <!-- Subtle Eyelid Shadow -->
+            <path d="M18,68 Q70,22 122,68 Q70,38 18,68 Z" fill="rgba(15,23,42,0.16)" />
+            <!-- Iris -->
+            <circle cx="70" cy="70" r="27" fill="url(#${uid}-iris)" stroke="#0F172A" stroke-width="2.5" />
+            <!-- Iris radial texture lines -->
+            <circle cx="70" cy="70" r="22" fill="none" stroke="rgba(255,255,255,0.3)" stroke-width="2" stroke-dasharray="3 4" />
+            <!-- Pupil -->
+            <circle cx="70" cy="70" r="12.5" fill="#020617" />
+            <!-- Specular Light Catchlights -->
+            <circle cx="60" cy="59" r="6.5" fill="#FFFFFF" opacity="0.95" />
+            <circle cx="79" cy="77" r="3" fill="#FFFFFF" opacity="0.8" />
+            <!-- Upper Eyelid Crease -->
+            <path d="M16,66 Q70,12 124,66" fill="none" stroke="#0F172A" stroke-width="4.5" stroke-linecap="round" />
+          </g>
+        </svg>
+      `;
+    }
+
+    function getRealisticMopSVG(size, activeGlow = 0) {
+      const uid = 'mop' + Math.floor(Math.random() * 100000);
+      const auraOpacity = 0.2 + activeGlow * 0.75;
+      return `
+        <svg width="${size}" height="${size}" viewBox="0 0 150 150" class="overflow-visible drop-shadow-xl">
+          <defs>
+            <linearGradient id="${uid}-wood" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#92400E"/>
+              <stop offset="40%" stop-color="#F59E0B"/>
+              <stop offset="75%" stop-color="#D97706"/>
+              <stop offset="100%" stop-color="#78350F"/>
+            </linearGradient>
+            <linearGradient id="${uid}-clamp" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#38BDF8"/>
+              <stop offset="50%" stop-color="#0284C7"/>
+              <stop offset="100%" stop-color="#0C4A6E"/>
+            </linearGradient>
+            <linearGradient id="${uid}-yarn" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#FFFFFF"/>
+              <stop offset="65%" stop-color="#F1F5F9"/>
+              <stop offset="100%" stop-color="#CBD5E1"/>
+            </linearGradient>
+            <filter id="${uid}-glow" x="-40%" y="-40%" width="180%" height="180%">
+              <feGaussianBlur stdDeviation="10" result="b"/>
+              <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+            </filter>
+          </defs>
+          ${activeGlow > 0.05 ? `<circle cx="75" cy="95" r="56" fill="#FEF08A" opacity="${auraOpacity}" filter="url(#${uid}-glow)"/>` : ''}
+          <!-- Angled Wooden Handle -->
+          <g transform="rotate(14 75 75)">
+            <rect x="69" y="4" width="13" height="86" rx="6.5" fill="url(#${uid}-wood)" stroke="#451A03" stroke-width="2.5"/>
+            <!-- Ergonomic Red Grip -->
+            <rect x="68" y="4" width="15" height="22" rx="7" fill="#DC2626" stroke="#7F1D1D" stroke-width="2.2"/>
+            <!-- Plastic Mop Clamp -->
+            <path d="M44,86 Q75,76 106,86 L102,102 Q75,96 48,102 Z" fill="url(#${uid}-clamp)" stroke="#082F49" stroke-width="2.5"/>
+            <!-- Textured Absorbent Cotton Strands -->
+            <path d="M48,100 Q30,122 24,142 Q35,148 45,138 Q54,150 64,140 Q75,152 86,140 Q96,150 105,138 Q115,148 126,142 Q120,122 102,100 Z"
+                  fill="url(#${uid}-yarn)" stroke="#475569" stroke-width="3" stroke-linejoin="round"/>
+            <path d="M56,102 L44,136 M66,101 L61,140 M76,101 L76,142 M86,101 L91,140 M96,102 L107,136"
+                  stroke="#94A3B8" stroke-width="3" stroke-linecap="round"/>
+            <path d="M50,115 Q75,124 100,115" fill="none" stroke="#E2E8F0" stroke-width="2.5"/>
+          </g>
+        </svg>
+      `;
+    }
+
+    function getRealisticDirtSVG(size, color, variant = 0) {
+      const uid = 'dirt' + variant + Math.floor(Math.random() * 10000);
+      const shapes = [
+        "M66,14 C88,6 112,24 118,46 C126,72 110,102 84,112 C58,122 26,116 14,92 C2,68 10,34 32,20 C44,12 54,18 66,14 Z",
+        "M58,12 C84,10 106,28 116,54 C126,80 104,108 76,116 C48,124 18,104 12,78 C6,52 24,22 46,14 Z",
+        "M70,14 C96,18 120,42 116,70 C112,98 84,118 56,116 C28,114 8,88 14,60 C20,32 44,10 70,14 Z"
+      ];
+      const outline = (settings.floorTheme === 'hc-black' || settings.floorTheme === 'hc-blue') ? '#FFFFFF' : 'rgba(255,255,255,0.75)';
+      return `
+        <svg width="${size}" height="${size}" viewBox="0 0 132 132" class="overflow-visible drop-shadow-xl">
+          <defs>
+            <radialGradient id="${uid}-grad" cx="38%" cy="34%" r="68%">
+              <stop offset="0%" stop-color="${color}" stop-opacity="0.88"/>
+              <stop offset="65%" stop-color="${color}" stop-opacity="0.98"/>
+              <stop offset="100%" stop-color="#09090B" stop-opacity="0.92"/>
+            </radialGradient>
+          </defs>
+          <!-- Outer high-contrast rim for visual impairment clarity -->
+          <path d="${shapes[variant % 3]}" fill="url(#${uid}-grad)" stroke="${outline}" stroke-width="4" />
+          <!-- Organic splatter droplets -->
+          <circle cx="16" cy="24" r="7" fill="${color}" stroke="${outline}" stroke-width="2" />
+          <circle cx="116" cy="98" r="6" fill="${color}" stroke="${outline}" stroke-width="2" />
+          <circle cx="108" cy="20" r="4.5" fill="${color}" stroke="${outline}" stroke-width="1.5" />
+          <!-- Wet specular sheen highlights -->
+          <ellipse cx="48" cy="44" rx="18" ry="9" fill="#FFFFFF" opacity="0.22" transform="rotate(-22 48 44)" />
+          <ellipse cx="82" cy="84" rx="11" ry="5" fill="#FFFFFF" opacity="0.16" transform="rotate(15 82 84)" />
+        </svg>
+      `;
+    }
+
+    function getRealisticFoodSVG(type, size = 140) {
+      const uid = 'fd' + type + Math.floor(Math.random() * 10000);
+      if (type === 'apple') {
+        return `<svg width="${size}" height="${size}" viewBox="0 0 140 140" class="drop-shadow-xl">
+          <defs>
+            <radialGradient id="${uid}-a" cx="35%" cy="32%" r="68%">
+              <stop offset="0%" stop-color="#FCA5A5"/>
+              <stop offset="30%" stop-color="#EF4444"/>
+              <stop offset="85%" stop-color="#B91C1C"/>
+              <stop offset="100%" stop-color="#7F1D1D"/>
+            </radialGradient>
+          </defs>
+          <path d="M70,40 C48,22 20,40 20,74 C20,108 46,128 70,120 C94,128 120,108 120,74 C120,40 92,22 70,40 Z" fill="url(#${uid}-a)" stroke="#450A0A" stroke-width="3.5"/>
+          <path d="M70,40 Q72,18 82,12" stroke="#78350F" stroke-width="6" stroke-linecap="round" fill="none"/>
+          <path d="M74,25 Q98,12 104,30 Q86,38 74,25 Z" fill="#22C55E" stroke="#14532D" stroke-width="2.5"/>
+          <ellipse cx="44" cy="64" rx="10" ry="18" fill="#FFFFFF" opacity="0.38" transform="rotate(-18 44 64)"/>
+        </svg>`;
+      }
+      if (type === 'banana') {
+        return `<svg width="${size}" height="${size}" viewBox="0 0 140 140" class="drop-shadow-xl">
+          <defs>
+            <linearGradient id="${uid}-b" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#FEF08A"/>
+              <stop offset="55%" stop-color="#FACC15"/>
+              <stop offset="100%" stop-color="#CA8A04"/>
+            </linearGradient>
+          </defs>
+          <path d="M24,96 C50,126 106,110 118,36 C120,26 110,22 105,30 C90,78 56,92 28,84 C20,82 16,88 24,96 Z" fill="url(#${uid}-b)" stroke="#713F12" stroke-width="3.5"/>
+          <rect x="108" y="18" width="10" height="14" rx="3" fill="#78350F" transform="rotate(18 113 25)"/>
+          <path d="M40,96 Q74,98 98,58" fill="none" stroke="#FEF9C3" stroke-width="4" stroke-linecap="round" opacity="0.7"/>
+        </svg>`;
+      }
+      if (type === 'burger') {
+        return `<svg width="${size}" height="${size}" viewBox="0 0 140 140" class="drop-shadow-xl">
+          <defs>
+            <linearGradient id="${uid}-bun" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#FDE68A"/>
+              <stop offset="50%" stop-color="#F59E0B"/>
+              <stop offset="100%" stop-color="#B45309"/>
+            </linearGradient>
+          </defs>
+          <path d="M22,64 C22,26 118,26 118,64 Z" fill="url(#${uid}-bun)" stroke="#78350F" stroke-width="3.5"/>
+          <circle cx="48" cy="44" r="3" fill="#FEF3C7"/><circle cx="70" cy="38" r="3" fill="#FEF3C7"/><circle cx="92" cy="46" r="3" fill="#FEF3C7"/>
+          <path d="M18,70 Q32,60 46,70 Q60,80 74,70 Q88,60 102,70 Q114,78 122,70" stroke="#22C55E" stroke-width="10" stroke-linecap="round" fill="none"/>
+          <rect x="20" y="76" width="100" height="18" rx="9" fill="#78350F" stroke="#451A03" stroke-width="3"/>
+          <path d="M22,96 L118,96 C118,112 106,118 70,118 C34,118 22,112 22,96 Z" fill="url(#${uid}-bun)" stroke="#78350F" stroke-width="3.5"/>
+        </svg>`;
+      }
+      // Bread
+      return `<svg width="${size}" height="${size}" viewBox="0 0 140 140" class="drop-shadow-xl">
+        <defs>
+          <linearGradient id="${uid}-br" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#FEF3C7"/>
+            <stop offset="100%" stop-color="#FDE68A"/>
+          </linearGradient>
+        </defs>
+        <path d="M24,60 C14,38 36,22 70,22 C104,22 126,38 116,60 L110,112 C110,118 104,122 96,122 L44,122 C36,122 30,118 30,112 Z" fill="url(#${uid}-br)" stroke="#B45309" stroke-width="7"/>
+      </svg>`;
+    }
+
+    // =========================================================================
+    // 5. FLOOR THEME, LANGUAGE LABELS & SETTINGS UI SYNC
+    // =========================================================================
+    function applyFloorTheme() {
+      const pf = document.getElementById('playfield');
+      pf.classList.remove('floor-wood', 'floor-tile', 'floor-hc-black', 'floor-hc-blue');
+      pf.classList.add(`floor-${settings.floorTheme}`);
+    }
+
+    function updateDisplayLanguageUI() {
+      const lang = settings.displayLang;
+      const labels = {
+        1: { zh: '尋找污漬', en: 'Find Dirt', both: '尋找污漬 / Find Dirt' },
+        2: { zh: '選擇工具', en: 'Choose Tool', both: '選擇工具 / Choose Tool' },
+        3: { zh: '清潔地板', en: 'Clean Floor', both: '清潔地板 / Clean Floor' },
+        4: { zh: '清潔完成', en: 'Floor Clean', both: '清潔完成 / Floor Clean' }
+      };
+      for (let i = 1; i <= 4; i++) {
+        document.querySelector(`.step-label-${i}`).textContent = labels[i][lang];
+      }
+      document.getElementById('btn-cycle-display-lang').textContent =
+        lang === 'zh' ? '🌐 繁體中文' : lang === 'en' ? '🌐 English' : '🌐 中英雙語';
+      document.getElementById('txt-replay').textContent = lang === 'en' ? 'Replay (R)' : '重播 (R)';
+      document.getElementById('txt-skip').textContent = lang === 'en' ? 'Skip (Space)' : '跳過語音 (Space)';
+      document.getElementById('txt-settings').textContent = lang === 'en' ? 'Settings' : '設定';
+
+      // Show/hide zh & en lines on instruction pill & speaking banner
+      document.getElementById('instruction-zh').classList.toggle('hidden', lang === 'en');
+      document.getElementById('instruction-en').classList.toggle('hidden', lang === 'zh');
+      document.getElementById('speaking-banner-zh').classList.toggle('hidden', lang === 'en');
+      document.getElementById('speaking-banner-en').classList.toggle('hidden', lang === 'zh');
+      document.getElementById('celeb-zh').classList.toggle('hidden', lang === 'en');
+      document.getElementById('celeb-en').classList.toggle('hidden', lang === 'zh');
+    }
+
+    function updateSettingsModalUI() {
+      document.getElementById('label-dwell-time').textContent = `${settings.dwellTime.toFixed(1)}s`;
+      document.getElementById('slider-dwell-time').value = settings.dwellTime;
+      document.getElementById('label-cursor-size').textContent = `${settings.cursorSize} px`;
+      document.getElementById('slider-cursor-size').value = settings.cursorSize;
+      document.getElementById('label-object-scale').textContent = `${settings.objectScale}%`;
+      document.getElementById('slider-object-scale').value = settings.objectScale;
+      document.getElementById('picker-dirt-color').value = settings.dirtColor;
+
+      // Active states
+      document.querySelectorAll('.dwell-preset-btn').forEach(b => {
+        const active = Math.abs(Number(b.dataset.dwell) - settings.dwellTime) < 0.01;
+        b.classList.toggle('bg-emerald-500', active);
+        b.classList.toggle('text-white', active);
+        b.classList.toggle('bg-white', !active);
+      });
+      document.querySelectorAll('.scale-preset-btn').forEach(b => {
+        const active = Number(b.dataset.scale) === settings.objectScale;
+        b.classList.toggle('bg-amber-500', active);
+        b.classList.toggle('text-white', active);
+        b.classList.toggle('bg-white', !active);
+      });
+      document.querySelectorAll('.dirt-count-btn').forEach(b => {
+        const active = Number(b.dataset.dirtCount) === settings.dirtCount;
+        b.classList.toggle('bg-amber-500', active);
+        b.classList.toggle('text-white', active);
+        b.classList.toggle('bg-white', !active);
+      });
+      document.querySelectorAll('.floor-theme-btn').forEach(b => {
+        const active = b.dataset.floor === settings.floorTheme;
+        b.classList.toggle('ring-4', active);
+        b.classList.toggle('ring-amber-500', active);
+      });
+      document.querySelectorAll('.speech-lang-btn').forEach(b => {
+        const active = b.dataset.speechLang === settings.speechLang;
+        b.classList.toggle('bg-purple-600', active);
+        b.classList.toggle('text-white', active);
+        b.classList.toggle('bg-white', !active);
+      });
+      document.querySelectorAll('.display-lang-btn').forEach(b => {
+        const active = b.dataset.displayLang === settings.displayLang;
+        b.classList.toggle('bg-purple-600', active);
+        b.classList.toggle('text-white', active);
+        b.classList.toggle('bg-white', !active);
+      });
+      document.querySelectorAll('.eye-color-btn').forEach(b => {
+        const active = b.dataset.eyeColor.toLowerCase() === settings.eyeColor.toLowerCase();
+        b.classList.toggle('ring-sky-500', active);
+        b.classList.toggle('scale-110', active);
+      });
+
+      // Live Eye & Mop Previews
+      document.getElementById('preview-eye-box').innerHTML = getRealisticEyeSVG(76, settings.eyeColor, 0.3);
+      document.getElementById('preview-mop-box').innerHTML = getRealisticMopSVG(76, 0.2);
+      document.getElementById('welcome-eye-preview').innerHTML = getRealisticEyeSVG(112, settings.eyeColor, 0.35);
+
+      // Apply live changes to active game without resetting progress
+      applyFloorTheme();
+      updateDisplayLanguageUI();
+      renderCustomCursor();
+      if (game.started) {
+        if (game.stage === 1 || game.stage === 3) renderDirts();
+        if (game.stage === 2) renderToolChoices();
+      }
+    }
+
+    // =========================================================================
+    // 6. GAMEPLAY STAGES (1, 2, 3, 4) & DIRECT STEP JUMPING
+    // =========================================================================
+    function generateDirts() {
+      game.dirts = [];
+      const presets = {
+        1: [{ x: 50, y: 56 }],
+        2: [{ x: 30, y: 56 }, { x: 70, y: 58 }],
+        3: [{ x: 24, y: 58 }, { x: 50, y: 45 }, { x: 76, y: 60 }]
+      };
+      const coords = presets[settings.dirtCount] || presets[2];
+      coords.forEach((pt, i) => {
+        game.dirts.push({
+          id: `dirt-${i}`,
+          xPct: pt.x + (Math.random() - 0.5) * 5,
+          yPct: pt.y + (Math.random() - 0.5) * 5,
+          discovered: false,
+          cleaned: false,
+          variant: i % 3,
+          rotation: Math.floor(Math.random() * 360)
+        });
+      });
+    }
+
+    function getDirtPixelSize() {
+      return Math.round(118 * (settings.objectScale / 100));
+    }
+
+    function renderDirts() {
+      const layer = document.getElementById('dirt-layer');
+      layer.innerHTML = '';
+      const size = getDirtPixelSize();
+      game.dirts.forEach(d => {
+        if (d.cleaned) return;
+        const el = document.createElement('div');
+        el.id = d.id;
+        el.className = 'absolute -translate-x-1/2 -translate-y-1/2 rounded-full flex items-center justify-center transition-all duration-300 border-4 border-transparent';
+        el.style.left = `${d.xPct}%`;
+        el.style.top = `${d.yPct}%`;
+        el.style.width = `${size}px`;
+        el.style.height = `${size}px`;
+
+        const spottedBadge = (game.stage === 1 && d.discovered)
+          ? `<div class="absolute -top-3 -right-3 w-11 h-11 rounded-full bg-emerald-500 text-white font-black flex items-center justify-center shadow-xl border-4 border-white text-2xl">✓</div>`
+          : '';
+
+        el.innerHTML = `
+          <div style="transform: rotate(${d.rotation}deg);" class="${d.discovered && game.stage === 1 ? 'opacity-55 scale-90' : ''}">
+            ${getRealisticDirtSVG(size, settings.dirtColor, d.variant)}
+          </div>
+          ${spottedBadge}
+        `;
+        layer.appendChild(el);
+      });
+    }
+
+    function renderToolChoices() {
+      const grid = document.getElementById('tool-cards-grid');
+      if (!game.currentFood) {
+        game.currentFood = FOOD_ITEMS[Math.floor(Math.random() * FOOD_ITEMS.length)];
+      }
+      const imgSize = Math.round(125 * Math.min(1.45, settings.objectScale / 120));
+      const isHC = settings.floorTheme === 'hc-black' || settings.floorTheme === 'hc-blue';
+      const cardBg = isHC ? 'bg-slate-900 text-white border-amber-300' : 'bg-white/95 text-slate-900 border-amber-400';
+
+      const items = game.choiceOrder.map(type => {
+        if (type === 'mop') {
+          return { id: 'choice-mop', isCorrect: true, zh: '地拖', en: 'Mop', svg: getRealisticMopSVG(imgSize, 0) };
+        }
+        return {
+          id: 'choice-food',
+          isCorrect: false,
+          zh: game.currentFood.zh,
+          en: game.currentFood.en,
+          svg: getRealisticFoodSVG(game.currentFood.id, imgSize)
+        };
+      });
+
+      grid.innerHTML = items.map(item => `
+        <div id="${item.id}" data-correct="${item.isCorrect}"
+             class="choice-card ${cardBg} rounded-3xl p-6 sm:p-8 border-4 shadow-2xl flex flex-col items-center justify-center gap-4 transition-all duration-200 min-h-[260px] sm:min-h-[320px]">
+          <div class="rounded-2xl p-3 flex items-center justify-center">
+            ${item.svg}
+          </div>
+          <div class="text-center">
+            <div class="${settings.displayLang === 'en' ? 'hidden' : ''} text-3xl sm:text-4xl font-black">${item.zh}</div>
+            <div class="${settings.displayLang === 'zh' ? 'hidden' : ''} text-xl sm:text-2xl font-extrabold opacity-80">${item.en}</div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function updateStepNavBar(activeStep) {
+      document.querySelectorAll('.step-nav-btn').forEach(btn => {
+        const s = Number(btn.dataset.jumpStep);
+        btn.className = 'step-nav-btn px-3 py-2 rounded-xl font-extrabold text-sm sm:text-base md:text-lg border-2 transition flex items-center gap-1.5';
+        if (s === activeStep) {
+          btn.classList.add('bg-amber-400', 'text-slate-950', 'border-white', 'shadow-lg', 'scale-105');
+        } else if (s < activeStep) {
+          btn.classList.add('bg-emerald-600', 'text-white', 'border-emerald-300', 'hover:bg-emerald-500');
+        } else {
+          btn.classList.add('bg-slate-800', 'text-slate-200', 'border-slate-600', 'hover:bg-slate-700');
+        }
+      });
+    }
+
+    function setInstructionText(zh, en) {
+      document.getElementById('instruction-zh').textContent = zh;
+      document.getElementById('instruction-en').textContent = en;
+    }
+
+    function goToStep(stepNum, freshRound = false) {
+      stopSpeechInternal();
+      game.isSpeaking = false;
+      game.isAnimatingClean = false;
+      game.stage = stepNum;
+      resetDwell();
+      resetIdleHint();
+      updateStepNavBar(stepNum);
+
+      const pf = document.getElementById('playfield');
+      pf.classList.toggle('floor-sparkling', stepNum === 4);
+      document.getElementById('effects-layer').innerHTML = '';
+      document.getElementById('tool-choice-layer').classList.toggle('hidden', stepNum !== 2);
+      document.getElementById('celebration-layer').classList.toggle('hidden', stepNum !== 4);
+
+      if (freshRound || game.dirts.length !== settings.dirtCount) {
+        generateDirts();
+      }
+
+      if (stepNum === 1) {
+        game.dirts.forEach(d => { d.discovered = false; d.cleaned = false; });
+        renderDirts();
+        renderCustomCursor(); // Eye cursor
+        const zh = '地板好污糟呀！請用眼睛望住污漬停留。';
+        const en = 'The floor is dirty! Look at the dirt with the eye and hold.';
+        setInstructionText(zh, en);
+        speakPrompt(zh, en);
+      } else if (stepNum === 2) {
+        game.currentFood = FOOD_ITEMS[Math.floor(Math.random() * FOOD_ITEMS.length)];
+        game.choiceOrder = Math.random() > 0.5 ? ['mop', 'food'] : ['food', 'mop'];
+        renderDirts();
+        renderToolChoices();
+        renderCustomCursor(); // Eye cursor
+        const zh = '我哋應該用邊樣嘢清潔地板呢？地拖定係食物？';
+        const en = 'Which one should we use to clean the floor? The mop or the food?';
+        setInstructionText(zh, en);
+        speakPrompt(zh, en);
+      } else if (stepNum === 3) {
+        // Ensure at least one dirt is uncleaned when jumping to Step 3
+        if (game.dirts.every(d => d.cleaned)) {
+          game.dirts.forEach(d => { d.cleaned = false; });
+        }
+        renderDirts();
+        renderCustomCursor(); // Mop cursor!
+        const zh = '依家換咗地拖喇！請將地拖移到污漬上面停留清潔地板。';
+        const en = 'Now you have the mop! Move the mop onto the dirt and hold to clean.';
+        setInstructionText(zh, en);
+        speakPrompt(zh, en);
+      } else if (stepNum === 4) {
+        game.dirts.forEach(d => { d.cleaned = true; });
+        renderDirts();
+        renderCustomCursor(); // Back to Eye cursor!
+        document.getElementById('instruction-pill').classList.add('hidden');
+        playCelebrationFanfare();
+        spawnCelebrationSparkles();
+        const zh = '做得好！地板好乾淨、閃令令呀！';
+        const en = 'Great job! The floor is sparkling clean!';
+        speakPrompt(zh, en);
+      }
+    }
+
+    // =========================================================================
+    // 7. LUMINOUS LIGHT PROGRESS ENGINE, STARBURST FLASH & CLEANING SIMULATION
+    // =========================================================================
+    function renderCustomCursor(activeGlow = 0) {
+      const el = document.getElementById('custom-cursor');
+      const isMop = (game.stage === 3);
+      el.innerHTML = isMop
+        ? getRealisticMopSVG(settings.cursorSize * 1.15, activeGlow)
+        : getRealisticEyeSVG(settings.cursorSize, settings.eyeColor, activeGlow);
+      if (game.pointer.visible && game.started && !game.settingsOpen) {
+        el.classList.remove('hidden');
+      }
+    }
+
+    function updateLightProgressVisual(hit, progress) {
+      const spotlight = document.getElementById('target-spotlight');
+      const ringSvg = document.getElementById('target-light-ring-svg');
+      const ringBloom = document.getElementById('ring-bloom');
+      const ringCore = document.getElementById('ring-core');
+      const cometOrb = document.getElementById('comet-orb');
+      const badge = document.getElementById('dwell-timer-badge');
+
+      if (!hit || progress <= 0.005) {
+        spotlight.classList.add('hidden');
+        ringSvg.classList.add('hidden');
+        badge.classList.add('hidden');
+        return;
+      }
+
+      const pfRect = document.getElementById('playfield').getBoundingClientRect();
+      const cx = hit.cx - pfRect.left;
+      const cy = hit.cy - pfRect.top;
+      const ringDiameter = Math.max(150, hit.radius * 2 + 44);
+
+      // 1. Radiant Glowing Spotlight blooming behind/over target
+      const spotSize = ringDiameter * (1.1 + progress * 0.45);
+      spotlight.classList.remove('hidden');
+      spotlight.style.left = `${cx}px`;
+      spotlight.style.top = `${cy}px`;
+      spotlight.style.width = `${spotSize}px`;
+      spotlight.style.height = `${spotSize}px`;
+      spotlight.style.opacity = `${0.25 + progress * 0.72}`;
+      spotlight.style.background = `radial-gradient(circle, rgba(255,255,255,${0.35 + progress * 0.4}) 0%, rgba(254,240,138,${0.4 + progress * 0.45}) 42%, rgba(250,204,21,0) 74%)`;
+
+      // 2. Illuminated Glowing Comet Ring tracing clockwise
+      ringSvg.classList.remove('hidden');
+      ringSvg.style.left = `${cx}px`;
+      ringSvg.style.top = `${cy}px`;
+      ringSvg.style.width = `${ringDiameter}px`;
+      ringSvg.style.height = `${ringDiameter}px`;
+
+      const r = 102;
+      const circ = 2 * Math.PI * r;
+      const dashOffset = circ * (1 - progress);
+      ringBloom.setAttribute('stroke-dasharray', circ);
+      ringBloom.setAttribute('stroke-dashoffset', dashOffset);
+      ringCore.setAttribute('stroke-dasharray', circ);
+      ringCore.setAttribute('stroke-dashoffset', dashOffset);
+
+      // Move bright comet orb along the circumference clockwise starting from 12 o'clock
+      const angleRad = (-90 + progress * 360) * (Math.PI / 180);
+      const orbX = 120 + r * Math.cos(angleRad);
+      const orbY = 120 + r * Math.sin(angleRad);
+      cometOrb.setAttribute('transform', `translate(${orbX - 120}, ${orbY - 18})`);
+
+      // 3. Educator Dwell Seconds Badge
+      const elapsed = Math.min(settings.dwellTime, progress * settings.dwellTime);
+      badge.classList.remove('hidden');
+      badge.style.left = `${cx}px`;
+      badge.style.top = `${cy + ringDiameter / 2 + 12}px`;
+      badge.textContent = `${elapsed.toFixed(1)}s / ${settings.dwellTime.toFixed(1)}s`;
+    }
+
+    function triggerStarburstFlash(screenX, screenY) {
+      const pfRect = document.getElementById('playfield').getBoundingClientRect();
+      const fx = document.getElementById('effects-layer');
+      const flash = document.createElement('div');
+      flash.className = 'absolute starburst-flash pointer-events-none';
+      flash.style.left = `${screenX - pfRect.left}px`;
+      flash.style.top = `${screenY - pfRect.top}px`;
+      flash.style.width = '240px';
+      flash.style.height = '240px';
+      flash.innerHTML = `
+        <svg viewBox="0 0 200 200" width="240" height="240">
+          <radialGradient id="sb-g" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#FFFFFF" stop-opacity="1"/>
+            <stop offset="45%" stop-color="#FEF08A" stop-opacity="0.9"/>
+            <stop offset="100%" stop-color="#FACC15" stop-opacity="0"/>
+          </radialGradient>
+          <circle cx="100" cy="100" r="95" fill="url(#sb-g)"/>
+          <polygon points="100,4 114,76 186,44 128,96 196,136 120,122 132,196 96,132 54,192 78,120 4,128 74,94 18,40 88,76" fill="#FFFFFF" opacity="0.92"/>
+        </svg>
+      `;
+      fx.appendChild(flash);
+      setTimeout(() => flash.remove(), 750);
+    }
+
+    function triggerCleaningSimulation(dirtObj, hitX, hitY) {
+      game.isAnimatingClean = true;
+      resetDwell();
+      resetIdleHint();
+
+      const pfRect = document.getElementById('playfield').getBoundingClientRect();
+      const cx = (dirtObj.xPct / 100) * pfRect.width;
+      const cy = (dirtObj.yPct / 100) * pfRect.height;
+      const dirtEl = document.getElementById(dirtObj.id);
+      const fx = document.getElementById('effects-layer');
+
+      triggerStarburstFlash(hitX, hitY);
+      playScrubSwoosh();
+
+      // 1. Animated Scrubbing Mop
+      const mopEl = document.createElement('div');
+      mopEl.className = 'absolute animate-scrub z-30';
+      mopEl.style.left = `${cx}px`;
+      mopEl.style.top = `${cy}px`;
+      mopEl.innerHTML = getRealisticMopSVG(Math.max(130, getDirtPixelSize() * 1.05), 0.7);
+      fx.appendChild(mopEl);
+
+      // 2. Soapy Foam Bubbles
+      const bubbleTimer = setInterval(() => {
+        for (let i = 0; i < 4; i++) {
+          const b = document.createElement('div');
+          const sz = 16 + Math.random() * 28;
+          const ang = Math.random() * Math.PI * 2;
+          const dist = 45 + Math.random() * (getDirtPixelSize() * 0.75);
+          b.className = 'absolute rounded-full bubble-particle border-2 border-white';
+          b.style.width = `${sz}px`;
+          b.style.height = `${sz}px`;
+          b.style.left = `${cx - sz / 2}px`;
+          b.style.top = `${cy - sz / 2}px`;
+          b.style.background = 'radial-gradient(circle at 30% 30%, rgba(255,255,255,0.95), rgba(125,211,252,0.6))';
+          b.style.setProperty('--bx', `${Math.cos(ang) * dist}px`);
+          b.style.setProperty('--by', `${Math.sin(ang) * dist - 26}px`);
+          fx.appendChild(b);
+          setTimeout(() => b.remove(), 1250);
+        }
+      }, 220);
+
+      // 3. Dissolve Dirt
+      if (dirtEl) dirtEl.classList.add('dirt-dissolving');
+
+      // 4. Finish after ~2.1s with sparkling clean stars
+      setTimeout(() => {
+        clearInterval(bubbleTimer);
+        mopEl.remove();
+        dirtObj.cleaned = true;
+        renderDirts();
+        playConfirmChime();
+        spawnSparklesAt(cx, cy, 10);
+        game.isAnimatingClean = false;
+
+        if (game.dirts.every(d => d.cleaned)) {
+          setTimeout(() => goToStep(4), 750);
+        }
+      }, 2100);
+    }
+
+    function spawnSparklesAt(cx, cy, count = 8) {
+      const fx = document.getElementById('effects-layer');
+      for (let i = 0; i < count; i++) {
+        const sp = document.createElement('div');
+        const ox = (Math.random() - 0.5) * getDirtPixelSize() * 1.4;
+        const oy = (Math.random() - 0.5) * getDirtPixelSize() * 1.4;
+        sp.className = 'absolute sparkle-particle text-3xl sm:text-5xl drop-shadow-lg';
+        sp.style.left = `${cx + ox}px`;
+        sp.style.top = `${cy + oy}px`;
+        sp.style.animationDelay = `${Math.random() * 0.45}s`;
+        sp.textContent = '✨';
+        fx.appendChild(sp);
+        setTimeout(() => sp.remove(), 2000);
+      }
+    }
+
+    function spawnCelebrationSparkles() {
+      const pf = document.getElementById('playfield').getBoundingClientRect();
+      for (let i = 0; i < 14; i++) {
+        setTimeout(() => {
+          if (game.stage === 4) {
+            spawnSparklesAt(Math.random() * pf.width, Math.random() * pf.height, 2);
+          }
+        }, i * 190);
+      }
+    }
+
+    // =========================================================================
+    // 8. 2-SECOND IDLE SHINING HINT & AUDIO CUE SYSTEM
+    // =========================================================================
+    function getHintTargetElements() {
+      if (game.stage === 1) {
+        return game.dirts.filter(d => !d.discovered).map(d => document.getElementById(d.id)).filter(Boolean);
+      }
+      if (game.stage === 2) {
+        const mopCard = document.getElementById('choice-mop');
+        return mopCard ? [mopCard] : [];
+      }
+      if (game.stage === 3) {
+        return game.dirts.filter(d => !d.cleaned).map(d => document.getElementById(d.id)).filter(Boolean);
+      }
+      return [];
+    }
+
+    function activateIdleHint(now) {
+      game.idle.hintActive = true;
+      getHintTargetElements().forEach(el => el.classList.add('idle-hint-active'));
+
+      if (now - game.idle.lastAudioTime > 6500) {
+        game.idle.lastAudioTime = now;
+        if (game.stage === 1) {
+          speakPrompt('睇下發光嘅地方，將眼睛移去污漬度啦！', 'Look at the shining light! Move to the dirt.', { lockInteraction: false, isHint: true });
+        } else if (game.stage === 2) {
+          speakPrompt('睇下發光嘅地方，將眼睛移去地拖度啦！', 'Look at the glowing mop! Move to the mop.', { lockInteraction: false, isHint: true });
+        } else if (game.stage === 3) {
+          speakPrompt('睇下發光嘅地方，將地拖移去污漬度清潔啦！', 'Look at the shining light! Move the mop to the dirt.', { lockInteraction: false, isHint: true });
+        }
+      }
+    }
+
+    function resetIdleHint() {
+      game.idle.ms = 0;
+      if (game.idle.hintActive) {
+        game.idle.hintActive = false;
+        document.querySelectorAll('.idle-hint-active').forEach(el => el.classList.remove('idle-hint-active'));
+      }
+    }
+
+    // =========================================================================
+    // 9. HIT TESTING & 60FPS MAIN LOOP
+    // =========================================================================
+    function resetDwell() {
+      game.dwell.targetId = null;
+      game.dwell.startTime = 0;
+      game.dwell.progress = 0;
+      if (game.dwell.isIntersecting) {
+        game.dwell.isIntersecting = false;
+        renderCustomCursor(0);
+      }
+      lastDwellToneStep = -1;
+      updateLightProgressVisual(null, 0);
+    }
+
+    function getHitTarget(x, y) {
+      if (!game.started || game.settingsOpen || game.isSpeaking || game.isAnimatingClean) return null;
+
+      if (game.stage === 1 || game.stage === 3) {
+        for (const d of game.dirts) {
+          if (game.stage === 1 && d.discovered) continue;
+          if (game.stage === 3 && d.cleaned) continue;
+          const el = document.getElementById(d.id);
+          if (!el) continue;
+          const rect = el.getBoundingClientRect();
+          const cx = rect.left + rect.width / 2;
+          const cy = rect.top + rect.height / 2;
+          const radius = rect.width / 2;
+          if (Math.hypot(x - cx, y - cy) <= radius + settings.cursorSize * 0.28) {
+            return { id: d.id, type: game.stage === 1 ? 'dirt-discover' : 'dirt-clean', data: d, cx, cy, radius };
+          }
+        }
+      }
+
+      if (game.stage === 2) {
+        for (const card of document.querySelectorAll('.choice-card')) {
+          const rect = card.getBoundingClientRect();
+          if (x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom) {
+            return {
+              id: card.id,
+              type: 'tool-choice',
+              el: card,
+              isCorrect: card.dataset.correct === 'true',
+              cx: rect.left + rect.width / 2,
+              cy: rect.top + rect.height / 2,
+              radius: Math.min(rect.width, rect.height) * 0.42
+            };
+          }
+        }
+      }
+
+      if (game.stage === 4) {
+        const btn = document.getElementById('btn-play-again');
+        if (btn) {
+          const rect = btn.getBoundingClientRect();
+          if (x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom) {
+            return {
+              id: 'play-again',
+              type: 'play-again',
+              el: btn,
+              cx: rect.left + rect.width / 2,
+              cy: rect.top + rect.height / 2,
+              radius: Math.min(rect.width, rect.height) * 0.65
+            };
+          }
+        }
+      }
+
+      return null;
+    }
+
+    function handleDwellComplete(hit) {
+      resetDwell();
+      resetIdleHint();
+
+      if (hit.type === 'dirt-discover') {
+        hit.data.discovered = true;
+        triggerStarburstFlash(hit.cx, hit.cy);
+        playConfirmChime();
+        renderDirts();
+        if (game.dirts.every(d => d.discovered)) {
+          setTimeout(() => goToStep(2), 600);
+        }
+      } else if (hit.type === 'tool-choice') {
+        if (hit.isCorrect) {
+          hit.el.classList.add('border-emerald-400', 'scale-105');
+          triggerStarburstFlash(hit.cx, hit.cy);
+          playConfirmChime();
+          speakPrompt('答啱喇！我哋用地拖清潔地板！', 'Correct! Let us use the mop to clean the floor!', {
+            onComplete: () => goToStep(3)
+          });
+        } else {
+          hit.el.classList.remove('animate-shake');
+          void hit.el.offsetWidth;
+          hit.el.classList.add('animate-shake', 'border-rose-500');
+          playWrongSound();
+          speakPrompt('食物唔係用嚟拖地㗎，試下揀地拖啦！', 'Food cannot clean the floor. Let us try the mop!', {
+            onComplete: () => hit.el.classList.remove('border-rose-500')
+          });
+        }
+      } else if (hit.type === 'dirt-clean') {
+        triggerCleaningSimulation(hit.data, hit.cx, hit.cy);
+      } else if (hit.type === 'play-again') {
+        triggerStarburstFlash(hit.cx, hit.cy);
+        playConfirmChime();
+        goToStep(1, true);
+      }
+    }
+
+    function mainLoop(now) {
+      const dt = Math.min(100, now - game.lastFrameTime);
+      game.lastFrameTime = now;
+
+      if (game.started && !game.settingsOpen && !game.isSpeaking && !game.isAnimatingClean) {
+        const hit = getHitTarget(game.pointer.x, game.pointer.y);
+        if (hit) {
+          resetIdleHint();
+          if (game.dwell.targetId !== hit.id) {
+            game.dwell.targetId = hit.id;
+            game.dwell.startTime = now;
+            game.dwell.progress = 0;
+            game.dwell.isIntersecting = true;
+            lastDwellToneStep = -1;
+            renderCustomCursor(0.5);
+          } else {
+            const elapsedSec = (now - game.dwell.startTime) / 1000;
+            game.dwell.progress = Math.min(1, elapsedSec / settings.dwellTime);
+            updateLightProgressVisual(hit, game.dwell.progress);
+            playDwellLightTick(game.dwell.progress);
+            if (game.dwell.progress >= 1) {
+              handleDwellComplete(hit);
+            }
+          }
+        } else {
+          if (game.dwell.targetId !== null) resetDwell();
+          // Track 2-second idle timer in Steps 1, 2, 3
+          if (game.stage >= 1 && game.stage <= 3) {
+            game.idle.ms += dt;
+            if (game.idle.ms >= 2000) {
+              activateIdleHint(now);
+            }
+          }
+        }
+      }
+
+      game.rafId = requestAnimationFrame(mainLoop);
+    }
+
+    // =========================================================================
+    // 10. EVENT BINDINGS & INITIALIZATION
+    // =========================================================================
+    function updatePointer(clientX, clientY) {
+      game.pointer.x = clientX;
+      game.pointer.y = clientY;
+      game.pointer.visible = true;
+      const cursorEl = document.getElementById('custom-cursor');
+      cursorEl.style.left = `${clientX}px`;
+      cursorEl.style.top = `${clientY}px`;
+      if (game.started && !game.settingsOpen) {
+        cursorEl.classList.remove('hidden');
+      }
+    }
+
+    function openSettingsModal() {
+      game.settingsOpen = true;
+      resetDwell();
+      document.getElementById('custom-cursor').classList.add('hidden');
+      document.getElementById('settings-modal').classList.remove('hidden');
+      updateSettingsModalUI();
+    }
+
+    function closeSettingsModal() {
+      game.settingsOpen = false;
+      document.getElementById('settings-modal').classList.add('hidden');
+      if (game.started && game.pointer.visible) {
+        document.getElementById('custom-cursor').classList.remove('hidden');
+      }
+    }
+
+    function bindAllEvents() {
+      const pf = document.getElementById('playfield');
+      pf.addEventListener('pointermove', e => updatePointer(e.clientX, e.clientY));
+      pf.addEventListener('touchstart', e => {
+        if (e.touches.length) updatePointer(e.touches[0].clientX, e.touches[0].clientY);
+      }, { passive: true });
+      pf.addEventListener('touchmove', e => {
+        if (e.touches.length) updatePointer(e.touches[0].clientX, e.touches[0].clientY);
+      }, { passive: true });
+      pf.addEventListener('pointerleave', () => {
+        document.getElementById('custom-cursor').classList.add('hidden');
+      });
+
+      // Welcome buttons
+      document.getElementById('btn-welcome-start').addEventListener('click', () => {
+        initAudio();
+        document.getElementById('welcome-overlay').classList.add('hidden');
+        game.started = true;
+        goToStep(1, true);
+      });
+      document.getElementById('btn-welcome-settings').addEventListener('click', () => {
+        initAudio();
+        openSettingsModal();
+      });
+
+      // Top Step Navigation Bar
+      document.querySelectorAll('.step-nav-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          initAudio();
+          document.getElementById('welcome-overlay').classList.add('hidden');
+          game.started = true;
+          goToStep(Number(btn.dataset.jumpStep));
+        });
+      });
+
+      // Top Quick Controls
+      document.getElementById('btn-cycle-display-lang').addEventListener('click', () => {
+        const order = ['both', 'zh', 'en'];
+        settings.displayLang = order[(order.indexOf(settings.displayLang) + 1) % order.length];
+        saveSettings();
+        updateSettingsModalUI();
+      });
+      document.getElementById('btn-replay-voice').addEventListener('click', () => {
+        initAudio();
+        if (game.lastPrompt.zh || game.lastPrompt.en) {
+          speakPrompt(game.lastPrompt.zh, game.lastPrompt.en);
+        }
+      });
+      document.getElementById('btn-skip-voice').addEventListener('click', skipVoice);
+      document.getElementById('btn-open-settings').addEventListener('click', () => {
+        if (game.settingsOpen) closeSettingsModal();
+        else openSettingsModal();
+      });
+      document.getElementById('btn-close-settings').addEventListener('click', closeSettingsModal);
+
+      // Play Again click fallback (works alongside Eye-cursor dwell)
+      document.getElementById('btn-play-again').addEventListener('click', () => {
+        initAudio();
+        goToStep(1, true);
+      });
+
+      // Keyboard shortcuts: Space/S/Esc to skip voice, R to replay voice
+      window.addEventListener('keydown', e => {
+        if (game.settingsOpen) {
+          if (e.code === 'Escape') closeSettingsModal();
+          return;
+        }
+        if (e.code === 'Space' || e.code === 'KeyS' || e.code === 'Escape') {
+          e.preventDefault();
+          skipVoice();
+        } else if (e.code === 'KeyR' && game.started) {
+          e.preventDefault();
+          if (game.lastPrompt.zh || game.lastPrompt.en) {
+            speakPrompt(game.lastPrompt.zh, game.lastPrompt.en);
+          }
+        }
+      });
+
+      // Settings Controls
+      document.getElementById('btn-dwell-minus').addEventListener('click', () => {
+        settings.dwellTime = Math.max(0.5, Math.round((settings.dwellTime - 0.5) * 10) / 10);
+        saveSettings(); updateSettingsModalUI();
+      });
+      document.getElementById('btn-dwell-plus').addEventListener('click', () => {
+        settings.dwellTime = Math.min(10.0, Math.round((settings.dwellTime + 0.5) * 10) / 10);
+        saveSettings(); updateSettingsModalUI();
+      });
+      document.getElementById('slider-dwell-time').addEventListener('input', e => {
+        settings.dwellTime = Number(e.target.value);
+        saveSettings(); updateSettingsModalUI();
+      });
+      document.querySelectorAll('.dwell-preset-btn').forEach(b => b.addEventListener('click', () => {
+        settings.dwellTime = Number(b.dataset.dwell);
+        saveSettings(); updateSettingsModalUI();
+      }));
+
+      document.getElementById('slider-cursor-size').addEventListener('input', e => {
+        settings.cursorSize = Number(e.target.value);
+        saveSettings(); updateSettingsModalUI();
+      });
+      document.querySelectorAll('.eye-color-btn').forEach(b => b.addEventListener('click', () => {
+        settings.eyeColor = b.dataset.eyeColor;
+        saveSettings(); updateSettingsModalUI();
+      }));
+
+      document.getElementById('slider-object-scale').addEventListener('input', e => {
+        settings.objectScale = Number(e.target.value);
+        saveSettings(); updateSettingsModalUI();
+      });
+      document.querySelectorAll('.scale-preset-btn').forEach(b => b.addEventListener('click', () => {
+        settings.objectScale = Number(b.dataset.scale);
+        saveSettings(); updateSettingsModalUI();
+      }));
+
+      document.querySelectorAll('.dirt-count-btn').forEach(b => b.addEventListener('click', () => {
+        settings.dirtCount = Number(b.dataset.dirtCount);
+        saveSettings();
+        if (game.started) generateDirts();
+        updateSettingsModalUI();
+      }));
+
+      document.querySelectorAll('.dirt-color-btn').forEach(b => b.addEventListener('click', () => {
+        settings.dirtColor = b.dataset.dirtColor;
+        saveSettings(); updateSettingsModalUI();
+      }));
+      document.getElementById('picker-dirt-color').addEventListener('input', e => {
+        settings.dirtColor = e.target.value;
+        saveSettings(); updateSettingsModalUI();
+      });
+
+      document.querySelectorAll('.floor-theme-btn').forEach(b => b.addEventListener('click', () => {
+        settings.floorTheme = b.dataset.floor;
+        saveSettings(); updateSettingsModalUI();
+      }));
+
+      document.querySelectorAll('.speech-lang-btn').forEach(b => b.addEventListener('click', () => {
+        settings.speechLang = b.dataset.speechLang;
+        saveSettings(); updateSettingsModalUI();
+      }));
+      document.querySelectorAll('.display-lang-btn').forEach(b => b.addEventListener('click', () => {
+        settings.displayLang = b.dataset.displayLang;
+        saveSettings(); updateSettingsModalUI();
+      }));
+
+      document.getElementById('btn-test-voice').addEventListener('click', () => {
+        initAudio();
+        speakPrompt('你好！我哋一齊做家務，清潔地板啦！', 'Hello! Let us do chores and clean the floor!', { lockInteraction: false });
+      });
+
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+      }
+    }
+
+    window.onload = function () {
+      bindAllEvents();
+      updateSettingsModalUI();
+      updateStepNavBar(1);
+      game.rafId = requestAnimationFrame(mainLoop);
+    };
+  </script>
+</body>
+</html>
